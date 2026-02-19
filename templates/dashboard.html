@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internship Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Internship Applications Dashboard</h2>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash-message">
+            {% for message in messages %}
+            <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        
+        <form method="get" class="filter-form">
+            <label for="status">Status:</label>
+            <select name="status" id="status">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="shortlisted" {% if status_filter == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                <option value="incomplete" {% if status_filter == 'incomplete' %}selected{% endif %}>Incomplete</option>
+                <option value="duplicate" {% if status_filter == 'duplicate' %}selected{% endif %}>Duplicate</option>
+            </select>
+            
+            <label for="role">Role:</label>
+            <select name="role" id="role">
+                <option value="all" {% if role_filter == 'all' %}selected{% endif %}>All</option>
+                {% for role in roles %}
+                <option value="{{ role }}" {% if role_filter == role %}selected{% endif %}>{{ role }}</option>
+                {% endfor %}
+            </select>
+            
+            <button type="submit" class="filter-btn">Filter</button>
+        </form>
+        
+        <a href="{{ url_for('export_shortlisted') }}" class="export-btn">Export Shortlisted to CSV</a>
+        <a href="{{ url_for('submit_application') }}" class="submit-btn">Submit New Application</a>
+        
+        <table class="applications-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>College</th>
+                    <th>Skills</th>
+                    <th>Preferred Role</th>
+                    <th>Availability</th>
+                    <th>Score</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications.items %}
+                <tr>
+                    <td>{{ app.name }}</td>
+                    <td>{{ app.email }}</td>
+                    <td>{{ app.college }}</td>
+                    <td>{{ app.skills }}</td>
+                    <td>{{ app.preferred_role }}</td>
+                    <td>{{ app.availability }}</td>
+                    <td>{{ "%.2f"|format(app.score) }}</td>
+                    <td class="status-{{ app.status.lower() }}">{{ app.status }}</td>
+                    <td>
+                        <a href="{{ url_for('update_status', app_id=app.id, new_status='shortlisted') }}" class="action-link">Shortlist</a> |
+                        <a href="{{ url_for('update_status', app_id=app.id, new_status='rejected') }}" class="action-link">Reject</a> |
+                        <a href="{{ url_for('delete_app', app_id=app.id) }}" class="action-link delete">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <!-- Pagination -->
+        <div class="pagination">
+            {% if applications.has_prev %}
+            <a href="{{ url_for('dashboard', page=applications.prev_num, status=status_filter, role=role_filter) }}">Previous</a>
+            {% endif %}
+            Page {{ applications.page }} of {{ applications.pages }}
+            {% if applications.has_next %}
+            <a href="{{ url_for('dashboard', page=applications.next_num, status=status_filter, role=role_filter) }}">Next</a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

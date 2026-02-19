@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Application - Internship Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Submit Internship Application</h2>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+        <div class="flash-message">
+            {% for message in messages %}
+            <p>{{ message }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        
+        <form method="post" class="submit-form">
+            <label for="name">Name:</label>
+            <input type="text" name="name" id="name" required>
+            
+            <label for="email">Email:</label>
+            <input type="email" name="email" id="email" required>
+            
+            <label for="college">College:</label>
+            <input type="text" name="college" id="college">
+            
+            <label for="skills">Skills (comma-separated):</label>
+            <input type="text" name="skills" id="skills" required>
+            
+            <label for="preferred_role">Preferred Role:</label>
+            <input type="text" name="preferred_role" id="preferred_role" required>
+            
+            <label for="availability">Availability:</label>
+            <select name="availability" id="availability" required>
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Remote">Remote</option>
+            </select>
+            
+            <button type="submit" class="submit-btn">Submit Application</button>
+        </form>
+        
+        <p><a href="{{ url_for('dashboard') }}">Back to Dashboard</a></p>
+    </div>
+</body>
+</html>
